@@ -1,0 +1,1461 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Farm stand table, 3D model</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        --bg: #e7ebee;
+        --panel: #f6f8f9;
+        --ink: #1e2830;
+        --muted: #5a6771;
+        --line: #c8d0d6;
+        --accent: #2a5da8;
+        --accent-ink: #ffffff;
+        --floor: #d9dfe3;
+        --grid: #c3ccd2;
+        --font: 'Archivo', 'Helvetica Neue', Arial, system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #1f262c;
+          --panel: #262e35;
+          --ink: #e5eaee;
+          --muted: #9ca8b1;
+          --line: #3a444c;
+          --accent: #7aa6e6;
+          --accent-ink: #10202f;
+          --floor: #2a3238;
+          --grid: #36414a;
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #1f262c;
+        --panel: #262e35;
+        --ink: #e5eaee;
+        --muted: #9ca8b1;
+        --line: #3a444c;
+        --accent: #7aa6e6;
+        --accent-ink: #10202f;
+        --floor: #2a3238;
+        --grid: #36414a;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+        height: 100%;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        height: 100%;
+      }
+      .panel {
+        background: var(--panel);
+        border-right: 1px solid var(--line);
+        overflow-y: auto;
+        padding: 22px 20px 28px;
+      }
+      h1 {
+        font-size: 1.55rem;
+        line-height: 1.15;
+        font-weight: 700;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 18px;
+      }
+      h2 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin: 22px 0 8px;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin: 6px 0 0;
+      }
+      .views {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 11px;
+      }
+      button:hover {
+        border-color: var(--muted);
+      }
+      button[aria-pressed='true'] {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .row-ctl {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .row-ctl label {
+        flex: 0 0 auto;
+      }
+      input[type='range'] {
+        flex: 1;
+        accent-color: var(--accent);
+      }
+      input[type='checkbox'] {
+        accent-color: var(--accent);
+        width: 16px;
+        height: 16px;
+        margin: 0;
+      }
+      .stock {
+        margin-top: 14px;
+      }
+      .stock-name {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin: 0 0 4px;
+      }
+      .part {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 0;
+      }
+      .part button {
+        border: none;
+        padding: 5px 6px;
+        text-align: left;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+      }
+      .part button:hover {
+        background: color-mix(in srgb, var(--accent) 10%, transparent);
+      }
+      .part button[aria-pressed='true'] {
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+      }
+      .qty {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .links {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .stage {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      .labels {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .dim {
+        position: absolute;
+        left: 0;
+        top: 0;
+        white-space: nowrap;
+        font-size: 0.82rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        background: var(--panel);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 1px 6px;
+      }
+      .info {
+        position: absolute;
+        left: 16px;
+        bottom: 16px;
+        max-width: min(360px, calc(100% - 32px));
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+        box-shadow: 0 6px 24px rgba(20, 30, 40, 0.12);
+      }
+      .info[hidden] {
+        display: none;
+      }
+      .info h3 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+        padding-right: 28px;
+      }
+      .info dl {
+        margin: 0;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 3px 12px;
+        font-size: 0.88rem;
+      }
+      .info dt {
+        color: var(--muted);
+      }
+      .info dd {
+        margin: 0;
+      }
+      .info p {
+        margin: 8px 0 0;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      .info .close {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        border: none;
+        padding: 2px 8px;
+        font-size: 1.1rem;
+        line-height: 1;
+      }
+      .err {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+      }
+      @media (max-width: 760px) {
+        .app {
+          grid-template-columns: 1fr;
+          grid-template-rows: minmax(0, 1fr) auto;
+        }
+        .panel {
+          border-right: none;
+          border-top: 1px solid var(--line);
+          max-height: 44vh;
+          padding: 14px 16px 18px;
+          order: 2;
+        }
+        .stage {
+          order: 1;
+        }
+        h1 {
+          font-size: 1.25rem;
+        }
+        .info {
+          bottom: 10px;
+          left: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="panel">
+        <h1>Table</h1>
+        <p class="sub">
+          <ul style="margin:0;padding-left:20px">
+            <li>Drag to orbit</li>
+            <li>Right-drag or shift-drag.</li>
+            <li>Scroll or pinch to zoom.</li>
+            <li>Click on any part for details.</li>
+            <li>The top of the table is tilted 8°, and a lip prevents items from falling off.</li>
+          </ul>
+        </p>
+
+        <h2>View</h2>
+        <div class="views" role="group" aria-label="Camera view">
+          <button data-view="iso" aria-pressed="true">3/4</button>
+          <button data-view="front" aria-pressed="false">Front</button>
+          <button data-view="end" aria-pressed="false">End</button>
+          <button data-view="top" aria-pressed="false">Top</button>
+          <button data-view="below" aria-pressed="false">Below</button>
+        </div>
+        <div class="row-ctl">
+          <label for="explode">Pull parts apart</label>
+          <input
+            id="explode"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0"
+          />
+        </div>
+        <div class="row-ctl">
+          <input id="dims" type="checkbox" checked />
+          <label for="dims">Show dimensions</label>
+        </div>
+
+        <h2>Parts</h2>
+        <p class="hint">
+          Warmer boards are the 2×6 and 2×4 frame; paler boards are the 1×6 lip.
+          No wood is pressure-treated. The furniture feet under the legs aren’t
+          drawn.
+        </p>
+        <div id="parts"></div>
+        <div class="links">
+          <button id="showAll">Show all parts</button>
+          <button id="clearSel">Clear selection</button>
+        </div>
+        <p class="hint">
+          Uncheck a part to hide it. Hide the plywood and lip to see the ladders
+          and leg notches. Only the frame, top and shelf screws are drawn.
+        </p>
+      </aside>
+      <main class="stage" id="stage">
+        <div class="labels" id="labels"></div>
+        <section class="info" id="info" hidden aria-live="polite">
+          <button class="close" id="infoClose" aria-label="Close details">
+            ×
+          </button>
+          <h3 id="infoTitle"></h3>
+          <dl>
+            <dt>Quantity</dt>
+            <dd id="infoQty"></dd>
+            <dt>Size</dt>
+            <dd id="infoSize"></dd>
+            <dt>Stock</dt>
+            <dd id="infoStock"></dd>
+          </dl>
+          <p id="infoNote"></p>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      (function () {
+        const stage = document.getElementById('stage');
+        if (typeof THREE === 'undefined') {
+          stage.insertAdjacentHTML(
+            'beforeend',
+            '<div class="err">The 3D library did not load. Check your connection and reload the page.</div>',
+          );
+          return;
+        }
+
+        // ---------- Part catalog (matches the Materials list tab) ----------
+        const GROUPS = {
+          leg: {
+            name: 'Legs',
+            qty: '4',
+            size: '2×6: back 32-3/4 in, front 29-3/4 in (long point)',
+            stock: '2×6 × 8 ft, kiln-dried SPF or fir',
+            note: 'Wide face toward the table ends, tops cut at 8° and 1/4 in below the plywood so a leg can never hold the top up. Ends sealed and set on furniture feet so untreated end grain stays out of floor water. A 1-1/2 in notch at the top of the outside edge holds the top long rail, so it bears on wood; the lower long rail screws flat onto that edge.',
+          },
+          topRail: {
+            name: 'Top long rails',
+            qty: '2',
+            size: '2×6 × 88-1/2 in, square, flat top',
+            stock: '2×6 × 8 ft, kiln-dried SPF or fir',
+            note: 'Sit in the top leg notches with flat tops at 29-1/4 in (front) and 32-13/16 in (back). The tilted plywood touches each one along a single top corner. Two screws into each leg and two into each short rail end.',
+          },
+          topShort: {
+            name: 'Top short rails',
+            qty: '2',
+            size: '2×6 × 24-1/16 in, ends cut 8°',
+            stock: '2×6 × 8 ft, kiln-dried SPF or fir',
+            note: 'Run on the slope just inside the legs, set against a straightedge laid across the long rails. Held by two screws through each leg and two through each long rail.',
+          },
+          brace: {
+            name: 'Top braces',
+            qty: '2',
+            size: '2×4 × 24-1/16 in, ends cut 8°',
+            stock: '2×4 × 8 ft, kiln-dried SPF or fir',
+            note: 'Divide the top into thirds and support the plywood. Two screws through the long rail into each end.',
+          },
+          lowerRail: {
+            name: 'Lower long rails',
+            qty: '2',
+            size: '2×4 on edge × 90 in',
+            stock: '2×4 × 8 ft, kiln-dried SPF or fir',
+            note: 'Screwed flat onto the outside edges of the legs (no notch), 1-3/4 to 5-1/4 in above the floor, ends 3/4 in past the legs. Two #10 × 3-1/2 in screws into each leg and two into each short rail end carry about 3-1/2 × the shelf load.',
+          },
+          lowerShort: {
+            name: 'Lower short rails',
+            qty: '2',
+            size: '2×4 on edge × 26-13/16 in',
+            stock: '2×4 × 8 ft, kiln-dried SPF or fir',
+            note: 'Just inside the legs, between the lower long rails. Together they form the ladder the shelf rests on.',
+          },
+          top: {
+            name: 'Plywood top',
+            qty: '1',
+            size: '3/4 in × about 28 × 88-1/2 in, cut to fit',
+            stock: 'Sanded exterior plywood (sheet 1)',
+            note: 'Tilted 8°, flush on the braces and short rails and resting on one top corner of each long rail; overhangs the front rail by 15/16 in. Surface about 30 in at the front edge, 32 in at the middle, 34 in at the back.',
+          },
+          shelf: {
+            name: 'Plywood shelf',
+            qty: '1',
+            size: '3/4 in × 29-13/16 × 85-3/8 in',
+            stock: 'Exterior plywood (sheet 2)',
+            note: 'Rests on the lower ladder between the legs, top face 6 in above the floor. Slides in from the front, then is screwed to the lower rails.',
+          },
+          lipFB: {
+            name: 'Lip, front and back',
+            qty: '2',
+            size: '1×6 × 90 in',
+            stock: 'Untreated 1×6 × 8 ft',
+            note: 'Perpendicular to the tilted top, screwed into the plywood edge and the end lips, standing 2 in above the surface. The plywood overhangs the front rail by 15/16 in, leaving about 9/16 in between the bottom of the front lip and the rail.',
+          },
+          lipEnd: {
+            name: 'Lip, ends',
+            qty: '2',
+            size: '1×6 × 28 in, square ends',
+            stock: 'Untreated 1×6 × 8 ft',
+            note: 'Follows the slope, 2 in above the plywood, screwed into the plywood edge and to the outside faces of the legs.',
+          },
+          frameScrew: {
+            name: 'Frame screws',
+            qty: '56',
+            size: '#10 × 3-1/2 in and #10 × 3 in',
+            stock: 'Exterior-coated screws',
+            note: 'Two per joint: long rails into legs, short rails and braces; legs into short rails from outside. At the top corners they are staggered so none of them meet inside the short rail. Pre-drill every one. They hold parts in place; the top notches carry the top’s weight, and the lower rails hang on their screws with about 3-1/2 × margin.',
+          },
+          topScrew: {
+            name: 'Top screws',
+            qty: '38',
+            size: '#8 × 1-5/8 in',
+            stock: 'Exterior-coated screws',
+            note: 'Plywood top to the rails and braces, about every 8 in. Lip screws are not drawn.',
+          },
+          shelfScrew: {
+            name: 'Shelf screws',
+            qty: '28',
+            size: '#8 × 1-5/8 in',
+            stock: 'Exterior-coated screws',
+            note: 'Down through the plywood shelf into the center of the lower rails: about every 8 in along the front and back rails and 3 into each short rail. Pre-drill and countersink.',
+          },
+        };
+        const STOCK_ORDER = [
+          [
+            'Frame lumber (2×6, 2×4)',
+            ['leg', 'topRail', 'topShort', 'brace', 'lowerRail', 'lowerShort'],
+          ],
+          ['Plywood', ['top', 'shelf']],
+          ['1×6 lip', ['lipFB', 'lipEnd']],
+          ['Screws', ['frameScrew', 'topScrew', 'shelfScrew']],
+        ];
+
+        // ---------- Renderer, scene, camera ----------
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        stage.prepend(renderer.domElement);
+        renderer.domElement.setAttribute(
+          'aria-label',
+          '3D model of the farm stand table',
+        );
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(35, 1, 1, 2000);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f94, 0.75));
+        const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+        sun.position.set(70, 150, 105);
+        sun.target.position.set(45, 0, 15);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        Object.assign(sun.shadow.camera, {
+          left: -85,
+          right: 85,
+          top: 85,
+          bottom: -85,
+          near: 10,
+          far: 420,
+        });
+        sun.shadow.bias = -0.0004;
+        sun.shadow.normalBias = 0.03;
+        scene.add(sun, sun.target);
+        const fill = new THREE.DirectionalLight(0xffffff, 0.25);
+        fill.position.set(-60, 40, -50);
+        scene.add(fill);
+
+        const floorMat = new THREE.MeshStandardMaterial({
+          color: 0xd9dfe3,
+          roughness: 1,
+        });
+        const floor = new THREE.Mesh(
+          new THREE.PlaneGeometry(600, 600),
+          floorMat,
+        );
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.set(45, 0, 15);
+        floor.receiveShadow = true;
+        scene.add(floor);
+        let grid = null;
+
+        // ---------- Procedural lumber textures ----------
+        function rand(seed) {
+          let s = seed;
+          return () => (s = (s * 16807) % 2147483647) / 2147483647;
+        }
+        function plankCanvas(seed, base) {
+          const W = 512,
+            H = 256,
+            c = document.createElement('canvas');
+          c.width = W;
+          c.height = H;
+          const g = c.getContext('2d'),
+            r = rand(seed),
+            ph = r() * 10;
+          for (let y = 0; y < H; y++) {
+            const t =
+              0.5 + 0.5 * Math.sin(y * 0.22 + 2.4 * Math.sin(y * 0.021 + ph));
+            const l = 0.8 + 0.2 * t + (r() - 0.5) * 0.08;
+            g.fillStyle = `rgb(${Math.min(255, (base[0] * l) | 0)},${Math.min(255, (base[1] * l) | 0)},${Math.min(255, (base[2] * l) | 0)})`;
+            g.fillRect(0, y, W, 1);
+          }
+          for (let i = 0; i < 40; i++) {
+            g.fillStyle = `rgba(${(base[0] * 0.55) | 0},${(base[1] * 0.5) | 0},${(base[2] * 0.4) | 0},${0.06 + r() * 0.1})`;
+            g.fillRect(r() * W, r() * H, 30 + r() * 120, 1);
+          }
+          return c;
+        }
+        function rotated(src) {
+          const c = document.createElement('canvas');
+          c.width = src.height;
+          c.height = src.width;
+          const g = c.getContext('2d');
+          g.translate(c.width, 0);
+          g.rotate(Math.PI / 2);
+          g.drawImage(src, 0, 0);
+          return c;
+        }
+        function endCanvas(base) {
+          const c = document.createElement('canvas');
+          c.width = c.height = 256;
+          const g = c.getContext('2d'),
+            r = rand(7);
+          g.fillStyle = `rgb(${(base[0] * 0.78) | 0},${(base[1] * 0.74) | 0},${(base[2] * 0.7) | 0})`;
+          g.fillRect(0, 0, 256, 256);
+          for (let k = 0; k < 40; k++) {
+            g.strokeStyle = `rgba(80,55,30,${0.12 + r() * 0.2})`;
+            g.lineWidth = 1 + r();
+            g.beginPath();
+            g.arc(-40, 300, 30 + k * 8 + r() * 4, 0, Math.PI * 2);
+            g.stroke();
+          }
+          return c;
+        }
+        function plyEdgeCanvas() {
+          const c = document.createElement('canvas');
+          c.width = 256;
+          c.height = 64;
+          const g = c.getContext('2d');
+          for (let i = 0; i < 5; i++) {
+            g.fillStyle = i % 2 ? '#bd8f63' : '#e2c19b';
+            g.fillRect(0, (i * 64) / 5, 256, 64 / 5 + 1);
+          }
+          return c;
+        }
+        function tex(canvas) {
+          const t = new THREE.CanvasTexture(canvas);
+          t.encoding = THREE.sRGBEncoding;
+          t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+          return t;
+        }
+        const BASES = {
+          pt: [206, 168, 116],
+          spf: [232, 206, 156],
+          ply: [222, 188, 140],
+        };
+        const TEX = {};
+        Object.keys(BASES).forEach((k, i) => {
+          const c1 = plankCanvas(11 + i * 7, BASES[k]),
+            c2 = plankCanvas(29 + i * 5, BASES[k]);
+          TEX[k] = {
+            u: [tex(c1), tex(c2)],
+            v: [tex(rotated(c1)), tex(rotated(c2))],
+            e: tex(endCanvas(BASES[k])),
+          };
+        });
+        const plyEdge = tex(plyEdgeCanvas());
+        // BoxGeometry face order: +x, -x, +y, -y, +z, -z
+        const FACE_MAP = {
+          x: ['e', 'e', 'u', 'u', 'u', 'u'],
+          y: ['v', 'v', 'e', 'e', 'v', 'v'],
+          z: ['u', 'u', 'v', 'v', 'e', 'e'],
+        };
+        let texSeed = 0;
+        function woodMats(axis, species) {
+          const shade = 0.88 + Math.random() * 0.12;
+          const col = new THREE.Color(shade, shade, shade);
+          const variant = texSeed++ % 2;
+          return FACE_MAP[axis].map(
+            (k) =>
+              new THREE.MeshStandardMaterial({
+                map: k === 'e' ? TEX[species].e : TEX[species][k][variant],
+                color: col,
+                roughness: 0.78,
+                metalness: 0,
+              }),
+          );
+        }
+        const steel = new THREE.MeshStandardMaterial({
+          color: 0x9aa3a9,
+          roughness: 0.35,
+          metalness: 0.4,
+        });
+
+        // ---------- Build parts ----------
+        const meshes = [];
+        const byGroup = {};
+        function register(mesh, group, explode, parent) {
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData.group = group;
+          mesh.userData.base = mesh.position.clone();
+          mesh.userData.explode = new THREE.Vector3(
+            explode[0],
+            explode[1],
+            explode[2],
+          );
+          (parent || scene).add(mesh);
+          meshes.push(mesh);
+          (byGroup[group] = byGroup[group] || []).push(mesh);
+          return mesh;
+        }
+        function box(
+          group,
+          sx,
+          sy,
+          sz,
+          cx,
+          cy,
+          cz,
+          axis,
+          species,
+          explode,
+          parent,
+        ) {
+          const m = new THREE.Mesh(
+            new THREE.BoxGeometry(sx, sy, sz),
+            woodMats(axis, species),
+          );
+          m.position.set(cx, cy, cz);
+          return register(m, group, explode, parent);
+        }
+        const screwGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.12, 16);
+        function screw(group, x, y, z, axis, dir, explode, parent) {
+          const m = new THREE.Mesh(screwGeo, steel);
+          if (axis === 'z') m.rotation.x = Math.PI / 2;
+          if (axis === 'x') m.rotation.z = Math.PI / 2;
+          const off = 0.05 * dir;
+          m.position.set(
+            x + (axis === 'x' ? off : 0),
+            y + (axis === 'y' ? off : 0),
+            z + (axis === 'z' ? off : 0),
+          );
+          return register(m, group, explode, parent);
+        }
+
+        function plyBox(group, sx, sy, sz, cx, cy, cz, explode, parent) {
+          const mats = [
+            plyEdge,
+            plyEdge,
+            TEX.ply.u[1],
+            TEX.ply.u[1],
+            plyEdge,
+            plyEdge,
+          ].map(
+            (t) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 }),
+          );
+          const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mats);
+          m.position.set(cx, cy, cz);
+          return register(m, group, explode, parent);
+        }
+        // Box whose top and bottom follow functions of z (for 8° tops and angled-end parts with vertical ends)
+        function shaped(
+          group,
+          sx,
+          sz,
+          cx,
+          cz,
+          topFn,
+          botFn,
+          axis,
+          species,
+          explode,
+        ) {
+          const geo = new THREE.BoxGeometry(sx, 1, sz);
+          const pos = geo.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const wz = cz + pos.getZ(i);
+            pos.setY(i, pos.getY(i) > 0 ? topFn(wz) : botFn(wz));
+          }
+          pos.needsUpdate = true;
+          geo.computeVertexNormals();
+          geo.computeBoundingSphere();
+          geo.computeBoundingBox();
+          const m = new THREE.Mesh(geo, woodMats(axis, species));
+          m.position.set(cx, 0, cz);
+          return register(m, group, explode);
+        }
+
+        // World coordinates in inches: x = length, y = up, z = depth (back 0, front 30).
+        const T = Math.tan((8 * Math.PI) / 180),
+          TH = Math.atan(T),
+          COS = Math.cos(TH);
+        const plane = (z) => 29.25 + T * (ZF - z); // underside of the plywood top (touches the front rail's front corner)
+        const ZB = 1.125,
+          ZF = 27.9375; // outside faces of the back and front rails
+        const BACK_TOP = plane(ZB + 1.5),
+          FRONT_TOP = 29.25; // flat rail tops; back rail touches at its inside corner
+        const BACK_BOT = BACK_TOP - 5.5,
+          FRONT_BOT = FRONT_TOP - 5.5;
+
+        // Legs: 2x6 at the outer corners, wide face toward the ends, notched on the outside edge
+        const LEG_X = [1.5, 88.5];
+        LEG_X.forEach((x) => {
+          // back leg: solid part z 2.25-6.25 to the 8° top; notch side z 0.75-2.25 between the notches
+          shaped(
+            'leg',
+            1.5,
+            4.0,
+            x,
+            4.625,
+            (z) => plane(z) - 0.25,
+            () => 0,
+            'y',
+            'pt',
+            [0, 0, 0],
+          );
+          box(
+            'leg',
+            1.5,
+            BACK_BOT,
+            1.5,
+            x,
+            BACK_BOT / 2,
+            1.875,
+            'y',
+            'pt',
+            [0, 0, 0],
+          );
+          // front leg: solid part z 23.75-27.75; notch side z 27.75-29.25
+          shaped(
+            'leg',
+            1.5,
+            4.0,
+            x,
+            24.4375,
+            (z) => plane(z) - 0.25,
+            () => 0,
+            'y',
+            'pt',
+            [0, 0, 0],
+          );
+          box(
+            'leg',
+            1.5,
+            FRONT_BOT,
+            1.5,
+            x,
+            FRONT_BOT / 2,
+            27.1875,
+            'y',
+            'pt',
+            [0, 0, 0],
+          );
+        });
+
+        // Top ladder: beveled long rails in the notches, angled short rails and braces
+        box(
+          'topRail',
+          88.5,
+          5.5,
+          1.5,
+          45,
+          BACK_BOT + 2.75,
+          1.875,
+          'x',
+          'pt',
+          [0, 0, -12],
+        );
+        box(
+          'topRail',
+          88.5,
+          5.5,
+          1.5,
+          45,
+          FRONT_BOT + 2.75,
+          27.1875,
+          'x',
+          'pt',
+          [0, 0, 12],
+        );
+        const band = (h) => (z) => plane(z) - h / COS;
+        shaped(
+          'topShort',
+          1.5,
+          23.8125,
+          3.0,
+          14.53125,
+          plane,
+          band(5.5),
+          'z',
+          'pt',
+          [10, 0, 0],
+        );
+        shaped(
+          'topShort',
+          1.5,
+          23.8125,
+          87.0,
+          14.53125,
+          plane,
+          band(5.5),
+          'z',
+          'pt',
+          [-10, 0, 0],
+        );
+        const BRACE_X = [31.25, 58.75];
+        BRACE_X.forEach((x) =>
+          shaped(
+            'brace',
+            1.5,
+            23.8125,
+            x,
+            14.53125,
+            plane,
+            band(3.5),
+            'z',
+            'pt',
+            [0, 8, 0],
+          ),
+        );
+
+        // Lower ladder and shelf
+        // Lower long rails: screwed flat onto the outside edges of the legs (no notch), 3/4 in past each leg
+        box(
+          'lowerRail',
+          90,
+          3.5,
+          1.5,
+          45,
+          3.5,
+          ZB - 0.75,
+          'x',
+          'pt',
+          [0, 0, -12],
+        );
+        box(
+          'lowerRail',
+          90,
+          3.5,
+          1.5,
+          45,
+          3.5,
+          ZF + 0.75,
+          'x',
+          'pt',
+          [0, 0, 12],
+        );
+        box(
+          'lowerShort',
+          1.5,
+          3.5,
+          26.8125,
+          3.0,
+          3.5,
+          14.53125,
+          'z',
+          'pt',
+          [10, 0, 0],
+        );
+        box(
+          'lowerShort',
+          1.5,
+          3.5,
+          26.8125,
+          87.0,
+          3.5,
+          14.53125,
+          'z',
+          'pt',
+          [-10, 0, 0],
+        );
+        plyBox('shelf', 85.375, 0.75, 29.8125, 45, 5.625, 14.53125, [0, 18, 0]);
+        // Shelf screws: down through the plywood into the centers of the lower rails
+        for (let x = 6; x <= 86; x += 8)
+          [ZB - 0.75, ZF + 0.75].forEach((z) =>
+            screw('shelfScrew', x, 6.0, z, 'y', 1, [0, 22, 0]),
+          );
+        [3.0, 87.0].forEach((x) =>
+          [7.0, 14.53125, 22.0].forEach((z) =>
+            screw('shelfScrew', x, 6.0, z, 'y', 1, [0, 22, 0]),
+          ),
+        );
+
+        // Plywood top on the slope
+        const tilt = new THREE.Group();
+        tilt.position.set(0, plane(ZB), ZB);
+        tilt.rotation.x = TH;
+        scene.add(tilt);
+        const SIN = Math.sin(TH);
+        const PL = (ZF - ZB + 0.9375) / COS; // 15/16 in front overhang leaves about 9/16 in between the leaning lip and the rail
+        plyBox('top', 88.5, 0.75, PL, 45, 0.375, PL / 2, [0, 16, 0], tilt);
+        const sBack = 0.75 / COS,
+          sFront = (ZF - 0.75 - ZB) / COS;
+        for (let x = 6; x <= 86; x += 8) {
+          screw('topScrew', x, 0.75, sBack, 'y', 1, [0, 20, 0], tilt);
+          screw('topScrew', x, 0.75, sFront, 'y', 1, [0, 20, 0], tilt);
+        }
+        [3.0, 87.0, ...BRACE_X].forEach((x) =>
+          [0.2, 0.4, 0.6, 0.8].forEach((f) =>
+            screw('topScrew', x, 0.75, PL * f, 'y', 1, [0, 20, 0], tilt),
+          ),
+        );
+
+        // Lip: a square box around the plywood, every board perpendicular to the top
+        box(
+          'lipFB',
+          90,
+          5.5,
+          0.75,
+          45,
+          0,
+          -0.375,
+          'x',
+          'spf',
+          [0, 10, -10],
+          tilt,
+        );
+        box(
+          'lipFB',
+          90,
+          5.5,
+          0.75,
+          45,
+          0,
+          PL + 0.375,
+          'x',
+          'spf',
+          [0, 10, 10],
+          tilt,
+        );
+        box(
+          'lipEnd',
+          0.75,
+          5.5,
+          PL,
+          0.375,
+          0,
+          PL / 2,
+          'z',
+          'spf',
+          [-10, 10, 0],
+          tilt,
+        );
+        box(
+          'lipEnd',
+          0.75,
+          5.5,
+          PL,
+          89.625,
+          0,
+          PL / 2,
+          'z',
+          'spf',
+          [10, 10, 0],
+          tilt,
+        );
+
+        // Frame screws: two per joint
+        LEG_X.forEach((xl) =>
+          [true, false].forEach((back) => {
+            const left = xl < 45,
+              xs = left ? 3.0 : 87.0;
+            const zFace = back ? ZB : ZF,
+              nZ = back ? -1 : 1;
+            const xFace = left ? 0.75 : 89.25,
+              nX = left ? -1 : 1;
+            const bot = back ? BACK_BOT : FRONT_BOT;
+            const zLeg = back ? ZB + 4 : ZF - 4; // through-leg screws 4 in from the leg's outside edge
+            const legTop = plane(back ? ZB + 1.5 : ZF - 1.5) - 0.25; // leg top beside the rail
+            // Top rail: two into the leg about 3 in apart, two into the short rail end staggered between them
+            [bot + 1.25, legTop - 1.25].forEach((y) =>
+              screw('frameScrew', xl, y, zFace, 'z', nZ, [0, 0, nZ * 15]),
+            );
+            [bot + 2.25, bot + 3.5].forEach((y) =>
+              screw('frameScrew', xs, y, zFace, 'z', nZ, [0, 0, nZ * 15]),
+            );
+            // Lower rail: two into the leg, two into the short rail end
+            [xl, xs].forEach((x) =>
+              [2.5, 4.5].forEach((y) =>
+                screw('frameScrew', x, y, zFace + nZ * 1.5, 'z', nZ, [
+                  0,
+                  0,
+                  nZ * 15,
+                ]),
+              ),
+            );
+            [plane(zLeg) - 3.4, plane(zLeg) - 4.6, 2.6, 4.4].forEach((y) =>
+              screw('frameScrew', xFace, y, zLeg, 'x', nX, [nX * 4, 0, 0]),
+            );
+          }),
+        );
+        BRACE_X.forEach((x) =>
+          [true, false].forEach((back) => {
+            const zFace = back ? ZB : ZF,
+              nZ = back ? -1 : 1;
+            const b = band(3.5)(back ? 2.625 : 26.4375);
+            [b + 0.6, b + 1.8].forEach((y) =>
+              screw('frameScrew', x, y, zFace, 'z', nZ, [0, 0, nZ * 15]),
+            );
+          }),
+        );
+
+        // ---------- Dimension lines ----------
+        const dimGroup = new THREE.Group();
+        scene.add(dimGroup);
+        const dimMat = new THREE.LineBasicMaterial({ color: 0x1e2830 });
+        const labelsEl = document.getElementById('labels');
+        const labels = [];
+        function dimLine(a, b, tickDir, text) {
+          const A = new THREE.Vector3(...a),
+            B = new THREE.Vector3(...b),
+            T = new THREE.Vector3(...tickDir);
+          const geo = new THREE.BufferGeometry().setFromPoints([
+            A,
+            B,
+            A.clone().add(T),
+            A.clone().sub(T),
+            B.clone().add(T),
+            B.clone().sub(T),
+          ]);
+          dimGroup.add(new THREE.LineSegments(geo, dimMat));
+          const el = document.createElement('div');
+          el.className = 'dim';
+          el.textContent = text;
+          labelsEl.appendChild(el);
+          labels.push({ el, pos: A.clone().add(B).multiplyScalar(0.5) });
+        }
+        dimLine([0, 39, 33], [90, 39, 33], [0, 0.8, 0], '90 in');
+        dimLine([96, 39, 0], [96, 39, 30], [0, 0.8, 0], '30 in');
+        dimLine([-6, 0, 31], [-6, 30, 31], [0.8, 0, 0], '30 in front edge');
+        dimLine([-6, 0, -1], [-6, 34, -1], [0.8, 0, 0], '34 in back edge');
+        dimLine([96, 0, 31], [96, 6, 31], [0, 0, 0.8], '6 in shelf');
+
+        // ---------- Camera orbit ----------
+        const target = new THREE.Vector3(45, 16, 15);
+        const HOME = target.clone();
+        const cam = { theta: 0.62, phi: 1.12, r: 150 };
+        let anim = null;
+        const reduceMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches;
+        function placeCamera() {
+          const sp = Math.sin(cam.phi);
+          camera.position.set(
+            target.x + cam.r * sp * Math.sin(cam.theta),
+            target.y + cam.r * Math.cos(cam.phi),
+            target.z + cam.r * sp * Math.cos(cam.theta),
+          );
+          camera.lookAt(target);
+        }
+        const VIEWS = {
+          iso: { theta: 0.62, phi: 1.12, r: 150 },
+          front: { theta: 0, phi: 1.47, r: 135 },
+          end: { theta: Math.PI / 2, phi: 1.47, r: 90 },
+          top: { theta: 0, phi: 0.03, r: 140 },
+          below: { theta: 0.62, phi: 2.2, r: 125 },
+        };
+        function clearViewButtons() {
+          document
+            .querySelectorAll('[data-view]')
+            .forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        }
+        function goView(name) {
+          const to = VIEWS[name];
+          document
+            .querySelectorAll('[data-view]')
+            .forEach((b) =>
+              b.setAttribute('aria-pressed', String(b.dataset.view === name)),
+            );
+          if (reduceMotion) {
+            Object.assign(cam, to);
+            target.copy(HOME);
+            anim = null;
+            return;
+          }
+          anim = {
+            from: { ...cam },
+            to,
+            fromT: target.clone(),
+            t0: performance.now(),
+            dur: 650,
+          };
+        }
+        document
+          .querySelectorAll('[data-view]')
+          .forEach((b) =>
+            b.addEventListener('click', () => goView(b.dataset.view)),
+          );
+
+        const el = renderer.domElement;
+        const pointers = new Map();
+        let downPos = null,
+          moved = false,
+          pinchDist = 0,
+          panMode = false,
+          mid = null;
+        const _right = new THREE.Vector3(),
+          _up = new THREE.Vector3();
+        function pan(dx, dy) {
+          const h = stage.clientHeight || 1;
+          const scale =
+            (2 * cam.r * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) /
+            h;
+          camera.updateMatrix();
+          _right.setFromMatrixColumn(camera.matrix, 0);
+          _up.setFromMatrixColumn(camera.matrix, 1);
+          target
+            .addScaledVector(_right, -dx * scale)
+            .addScaledVector(_up, dy * scale);
+          target.y = Math.max(-20, Math.min(80, target.y));
+        }
+        function midpoint() {
+          const [p, q] = [...pointers.values()];
+          return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+        }
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+        el.addEventListener('pointerdown', (e) => {
+          el.setPointerCapture(e.pointerId);
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          downPos = { x: e.clientX, y: e.clientY };
+          moved = false;
+          anim = null;
+          panMode =
+            e.button === 1 ||
+            e.button === 2 ||
+            e.shiftKey ||
+            e.ctrlKey ||
+            e.metaKey;
+          if (pointers.size === 2) {
+            const [p, q] = [...pointers.values()];
+            pinchDist = Math.hypot(p.x - q.x, p.y - q.y);
+            mid = midpoint();
+          }
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!pointers.has(e.pointerId)) {
+            hover(e);
+            return;
+          }
+          const prev = pointers.get(e.pointerId);
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5)
+            moved = true;
+          if (pointers.size === 1) {
+            const dx = e.clientX - prev.x,
+              dy = e.clientY - prev.y;
+            if (panMode) pan(dx, dy);
+            else {
+              cam.theta -= dx * 0.006;
+              cam.phi = Math.min(2.6, Math.max(0.03, cam.phi - dy * 0.006));
+            }
+            if (moved) clearViewButtons();
+          } else if (pointers.size === 2) {
+            const [p, q] = [...pointers.values()];
+            const d = Math.hypot(p.x - q.x, p.y - q.y);
+            if (pinchDist > 0)
+              cam.r = Math.min(340, Math.max(30, (cam.r * pinchDist) / d));
+            const m = midpoint();
+            if (mid) pan(m.x - mid.x, m.y - mid.y);
+            mid = m;
+            pinchDist = d;
+            moved = true;
+            clearViewButtons();
+          }
+        });
+        function endPointer(e) {
+          if (
+            pointers.size === 1 &&
+            !moved &&
+            !panMode &&
+            pointers.has(e.pointerId)
+          )
+            select(hitGroup(e));
+          pointers.delete(e.pointerId);
+          if (pointers.size < 2) {
+            pinchDist = 0;
+            mid = null;
+          }
+        }
+        el.addEventListener('pointerup', endPointer);
+        el.addEventListener('pointercancel', (e) => {
+          pointers.delete(e.pointerId);
+          pinchDist = 0;
+          mid = null;
+        });
+        el.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            anim = null;
+            cam.r = Math.min(
+              340,
+              Math.max(30, cam.r * (1 + e.deltaY * 0.0012)),
+            );
+          },
+          { passive: false },
+        );
+
+        // ---------- Picking & selection ----------
+        const ray = new THREE.Raycaster(),
+          ndc = new THREE.Vector2();
+        function hitGroup(e) {
+          const rect = el.getBoundingClientRect();
+          ndc.set(
+            ((e.clientX - rect.left) / rect.width) * 2 - 1,
+            -((e.clientY - rect.top) / rect.height) * 2 + 1,
+          );
+          ray.setFromCamera(ndc, camera);
+          const hits = ray.intersectObjects(
+            meshes.filter((m) => m.visible),
+            false,
+          );
+          return hits.length ? hits[0].object.userData.group : null;
+        }
+        function hover(e) {
+          el.style.cursor = hitGroup(e) ? 'pointer' : 'grab';
+        }
+
+        const accent = new THREE.Color();
+        let selected = null;
+        function setEmissive(group, on) {
+          (byGroup[group] || []).forEach((m) => {
+            const mats = Array.isArray(m.material) ? m.material : [m.material];
+            mats.forEach((mt) => {
+              if (mt === steel) return;
+              mt.emissive.copy(on ? accent : new THREE.Color(0));
+              mt.emissiveIntensity = on ? 0.45 : 0;
+            });
+            if (m.material === steel) {
+              m.material = on ? steel.clone() : steel;
+              if (on) {
+                m.material.emissive = accent.clone();
+                m.material.emissiveIntensity = 0.9;
+              }
+            }
+          });
+        }
+        const info = document.getElementById('info');
+        function select(group) {
+          if (selected) setEmissive(selected, false);
+          selected = group;
+          document
+            .querySelectorAll('.part [data-group]')
+            .forEach((b) =>
+              b.setAttribute('aria-pressed', String(b.dataset.group === group)),
+            );
+          if (!group) {
+            info.hidden = true;
+            return;
+          }
+          setEmissive(group, true);
+          const g = GROUPS[group];
+          document.getElementById('infoTitle').textContent = g.name;
+          document.getElementById('infoQty').textContent = g.qty;
+          document.getElementById('infoSize').textContent = g.size;
+          document.getElementById('infoStock').textContent = g.stock;
+          document.getElementById('infoNote').textContent = g.note;
+          info.hidden = false;
+        }
+        document
+          .getElementById('infoClose')
+          .addEventListener('click', () => select(null));
+        document
+          .getElementById('clearSel')
+          .addEventListener('click', () => select(null));
+
+        // ---------- Parts panel ----------
+        const partsEl = document.getElementById('parts');
+        STOCK_ORDER.forEach(([stock, keys]) => {
+          const sec = document.createElement('div');
+          sec.className = 'stock';
+          sec.innerHTML = `<p class="stock-name">${stock}</p>`;
+          keys.forEach((k) => {
+            const g = GROUPS[k];
+            const row = document.createElement('div');
+            row.className = 'part';
+            row.innerHTML = `<input type="checkbox" checked aria-label="Show ${g.name}">
+        <button data-group="${k}" aria-pressed="false"><span>${g.name}</span><span class="qty">${g.qty}</span></button>`;
+            row.querySelector('input').addEventListener('change', (ev) => {
+              (byGroup[k] || []).forEach(
+                (m) => (m.visible = ev.target.checked),
+              );
+              if (!ev.target.checked && selected === k) select(null);
+            });
+            row
+              .querySelector('button')
+              .addEventListener('click', () =>
+                select(selected === k ? null : k),
+              );
+            sec.appendChild(row);
+          });
+          partsEl.appendChild(sec);
+        });
+        document.getElementById('showAll').addEventListener('click', () => {
+          meshes.forEach((m) => (m.visible = true));
+          partsEl
+            .querySelectorAll('input[type=checkbox]')
+            .forEach((c) => (c.checked = true));
+        });
+
+        // ---------- Pull apart & dims ----------
+        const explodeEl = document.getElementById('explode');
+        const dimsEl = document.getElementById('dims');
+        function applyExplode() {
+          const e = parseFloat(explodeEl.value);
+          const k = e * e * (3 - 2 * e);
+          meshes.forEach((m) =>
+            m.position
+              .copy(m.userData.base)
+              .addScaledVector(m.userData.explode, k),
+          );
+          const showDims = dimsEl.checked && e < 0.02;
+          dimGroup.visible = showDims;
+          labelsEl.style.display = showDims ? '' : 'none';
+        }
+        explodeEl.addEventListener('input', applyExplode);
+        dimsEl.addEventListener('change', applyExplode);
+
+        // ---------- Theme ----------
+        function cssVar(n) {
+          return getComputedStyle(document.documentElement)
+            .getPropertyValue(n)
+            .trim();
+        }
+        function applyTheme() {
+          scene.background = new THREE.Color(cssVar('--bg'));
+          floorMat.color.set(cssVar('--floor'));
+          dimMat.color.set(cssVar('--ink'));
+          accent.set(cssVar('--accent'));
+          if (grid) scene.remove(grid);
+          grid = new THREE.GridHelper(
+            240,
+            20,
+            cssVar('--grid'),
+            cssVar('--grid'),
+          );
+          grid.position.set(45, 0.02, 15);
+          scene.add(grid);
+          if (selected) setEmissive(selected, true);
+        }
+        window
+          .matchMedia('(prefers-color-scheme: dark)')
+          .addEventListener('change', applyTheme);
+        new MutationObserver(applyTheme).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+        applyTheme();
+
+        // ---------- Resize & render loop ----------
+        function resize() {
+          const w = stage.clientWidth,
+            h = stage.clientHeight;
+          if (!w || !h) return;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        }
+        new ResizeObserver(resize).observe(stage);
+        resize();
+        applyExplode();
+
+        const v = new THREE.Vector3();
+        function frame(now) {
+          if (anim) {
+            let t = Math.min(1, (now - anim.t0) / anim.dur);
+            t = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            let dTheta = anim.to.theta - anim.from.theta;
+            dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
+            cam.theta = anim.from.theta + dTheta * t;
+            cam.phi = anim.from.phi + (anim.to.phi - anim.from.phi) * t;
+            cam.r = anim.from.r + (anim.to.r - anim.from.r) * t;
+            if (anim.fromT) target.lerpVectors(anim.fromT, HOME, t);
+            if (t >= 1) anim = null;
+          }
+          placeCamera();
+          renderer.render(scene, camera);
+          if (labelsEl.style.display !== 'none') {
+            const w = stage.clientWidth,
+              h = stage.clientHeight;
+            labels.forEach((l) => {
+              v.copy(l.pos).project(camera);
+              if (v.z > 1) {
+                l.el.style.visibility = 'hidden';
+                return;
+              }
+              l.el.style.visibility = 'visible';
+              const x = ((v.x + 1) / 2) * w,
+                y = ((1 - v.y) / 2) * h;
+              l.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+            });
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
